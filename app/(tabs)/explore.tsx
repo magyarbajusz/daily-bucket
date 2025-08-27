@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, Pressable, StyleSheet } from 'react-native';
 
 import { Collapsible } from '@/components/Collapsible';
 import { ExternalLink } from '@/components/ExternalLink';
@@ -7,8 +7,15 @@ import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import { removeAuthToken } from '@/utils/auth';
+import { useRouter } from 'expo-router';
 
 export default function TabTwoScreen() {
+  const router = useRouter();
+  async function logout() {
+    await removeAuthToken();
+    router.replace('/login');
+  }
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
@@ -92,6 +99,9 @@ export default function TabTwoScreen() {
           ),
         })}
       </Collapsible>
+      <Pressable onPress={logout} style={{ marginTop: 24 }}>
+        <ThemedText type="link">Log out</ThemedText>
+      </Pressable>
     </ParallaxScrollView>
   );
 }
