@@ -39,17 +39,15 @@ export async function POST(req: Request, mode: any)
       const hashed = await bcrypt.hash(password, 10);
       const user = { name, email, passwordHash: hashed, createdAt: new Date() };
       await users.insertOne(user);
-      const token = jwt.sign({ sub: email }, JWT_SECRET, { expiresIn: '7d' });
-      return new Response(JSON.stringify({ token }), { status: 200 });
     }
     else {
       const existing = await users.findOne<{ passwordHash: string }>({ email });
       if (!existing) return new Response(JSON.stringify({ error: 'Invalid credentials' }), { status: 401 });
       const ok = await bcrypt.compare(password, (existing as any).passwordHash);
       if (!ok) return new Response(JSON.stringify({ error: 'Invalid credentials' }), { status: 401 });
-      const token = jwt.sign({ sub: email }, JWT_SECRET, { expiresIn: '7d' });
-      return new Response(JSON.stringify({ token }), { status: 200 });
     }
+    const token = jwt.sign({ sub: email }, JWT_SECRET, { expiresIn: '7d' });
+    return new Response(JSON.stringify({ token }), { status: 200 });
   } catch {
     return new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500 });
   }

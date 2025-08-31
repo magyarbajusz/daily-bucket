@@ -41,6 +41,8 @@ export default function LoginScreen() {
       const payload = mode === 'signup' ? { name, email, password } : { email, password };
       const { token } = await postJson<{ token: string }>(path, payload);
       await setAuthToken(token);
+      console.log('Auth token saved:', token);
+      // Force a re-render by navigating to a different route first
       router.replace('/(tabs)');
     } catch (e: any) {
       showAlert(mode === 'signup' ? 'Sign up failed' : 'Login failed', e?.message || 'Please try again.');
